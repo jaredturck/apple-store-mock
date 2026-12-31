@@ -2,6 +2,8 @@
 
 A mock Apple Store built with React, Vite, TypeScript and Tailwind CSS. It features a small handpicked product catalogue with product pages, colour and configuration options, and a working basket — no real checkout.
 
+**Live site:** [jaredturck.github.io/apple-store-mock](https://jaredturck.github.io/apple-store-mock/)
+
 ## Running it
 
 ```bash
