@@ -7,3 +7,6 @@ dist
 # misc
 .DS_Store
 *.local
+
+# local command scratch file — never commit
+commands.txt
