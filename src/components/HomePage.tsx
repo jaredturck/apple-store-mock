@@ -155,12 +155,14 @@ function DeckCard({
   )
 }
 
-type DeckPhase = 'idle' | 'exit' | 'settle'
+type DeckPhase = 'idle' | 'shrink' | 'slide' | 'swap'
 
-const deckTransition = 'transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, filter 0.6s ease'
+const deckSlow = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'
+const deckQuick = 'transform 0.3s ease-out'
 
-function deckTransform(x: number, y: number, rotate: number, scale: number): string {
-  return `translateX(${x}px) translateY(${y}px) rotate(${rotate}deg) scale(${scale})`
+function deckTransform(x: number | string, y: number, rotate: number, scale: number): string {
+  const tx = typeof x === 'number' ? `${x}px` : x
+  return `translateX(${tx}) translateY(${y}px) rotate(${rotate}deg) scale(${scale})`
 }
 
 function IPhoneDeck({ onSelect }: { onSelect: (product: Product) => void }) {
@@ -175,15 +177,14 @@ function IPhoneDeck({ onSelect }: { onSelect: (product: Product) => void }) {
     if (busy.current) return
     busy.current = true
     setDirection(dir)
-    setPhase('exit')
+    setPhase('shrink')
+    window.setTimeout(() => setPhase('slide'), 330)
+    window.setTimeout(() => setPhase('swap'), 800)
     window.setTimeout(() => {
       setOrder(([first, second]) => [second, first])
-      setPhase('settle')
-      window.setTimeout(() => {
-        setPhase('idle')
-        busy.current = false
-      }, 70)
-    }, 620)
+      setPhase('idle')
+      busy.current = false
+    }, 1270)
   }
 
   useEffect(() => {
@@ -193,20 +194,25 @@ function IPhoneDeck({ onSelect }: { onSelect: (product: Product) => void }) {
   })
 
   const styleFor = (itemIndex: number): CSSProperties => {
-    const position = order.indexOf(itemIndex)
-    if (position === 0) {
-      if (phase === 'exit') {
-        return { transform: deckTransform(560 * direction, 0, 8 * direction, 1), opacity: 0, zIndex: 3, transition: deckTransition }
-      }
-      return { transform: deckTransform(0, 0, 0, 1), opacity: 1, zIndex: 2, transition: deckTransition }
+    const isLeaving = order[0] === itemIndex
+    switch (phase) {
+      case 'shrink':
+        return isLeaving
+          ? { transform: deckTransform(0, 0, 0, 0.86), zIndex: 2, transition: deckQuick }
+          : { transform: deckTransform(0, 26, 2.5, 0.82), zIndex: 1, transition: deckQuick }
+      case 'slide':
+        return isLeaving
+          ? { transform: deckTransform(`${58 * direction}%`, 0, 0, 0.86), zIndex: 2, transition: deckSlow }
+          : { transform: deckTransform(0, 26, 2.5, 0.82), zIndex: 1, transition: deckSlow }
+      case 'swap':
+        return isLeaving
+          ? { transform: deckTransform(0, 26, 2.5, 0.95), zIndex: 1, transition: deckSlow }
+          : { transform: deckTransform(0, 0, 0, 1), zIndex: 3, transition: deckSlow }
+      default:
+        return isLeaving
+          ? { transform: deckTransform(0, 0, 0, 1), zIndex: 2, transition: deckSlow }
+          : { transform: deckTransform(0, 26, 2.5, 0.95), zIndex: 1, transition: deckSlow }
     }
-    if (phase === 'exit') {
-      return { transform: deckTransform(0, 0, 0, 1), opacity: 1, zIndex: 2, transition: deckTransition }
-    }
-    if (phase === 'settle') {
-      return { transform: deckTransform(0, 26, 2.5, 0.95), opacity: 0, zIndex: 1, filter: 'brightness(0.92)', transition: 'none' }
-    }
-    return { transform: deckTransform(0, 26, 2.5, 0.95), opacity: 0.85, zIndex: 1, filter: 'brightness(0.92)', transition: deckTransition }
   }
 
   return (
@@ -216,7 +222,7 @@ function IPhoneDeck({ onSelect }: { onSelect: (product: Product) => void }) {
       onMouseLeave={() => setPaused(false)}
     >
       {items.map((product, i) => (
-        <DeckCard key={product.id} product={product} onSelect={onSelect} style={styleFor(i)} isFront={order[0] === i} onAdvance={() => advance(1)} />
+        <DeckCard key={product.id} product={product} onSelect={onSelect} style={styleFor(i)} isFront={phase === 'idle' && order[0] === i} onAdvance={() => advance(1)} />
       ))}
       <button
         type="button"
