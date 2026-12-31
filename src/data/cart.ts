@@ -3,10 +3,10 @@ import type { Product } from './products'
 export interface CartItem {
   key: string
   product: Product
-  colourName: string
+  colourIndex: number
+  optionIndex: number
   colourHex: string
   image: string
-  optionLabel: string
   unitPrice: number
   quantity: number
 }

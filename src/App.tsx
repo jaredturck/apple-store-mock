@@ -3,6 +3,7 @@ import Header from './components/Header'
 import HomePage from './components/HomePage'
 import ProductPage from './components/ProductPage'
 import BasketDrawer from './components/BasketDrawer'
+import Footer from './components/Footer'
 import type { Product } from './data/products'
 import { cartCount, type CartItem } from './data/cart'
 
@@ -20,14 +21,15 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
-  const addToBasket = (product: Product, colourName: string, colourHex: string, image: string, optionLabel: string, unitPrice: number) => {
-    const key = `${product.id}|${colourName}|${optionLabel}`
+  const addToBasket = (product: Product, colourIndex: number, optionIndex: number, unitPrice: number) => {
+    const key = `${product.id}|${colourIndex}|${optionIndex}`
+    const colour = product.colours[colourIndex]
     setBasket((items) => {
       const existing = items.find((item) => item.key === key)
       if (existing) {
         return items.map((item) => (item.key === key ? { ...item, quantity: item.quantity + 1 } : item))
       }
-      return [...items, { key, product, colourName, colourHex, image, optionLabel, unitPrice, quantity: 1 }]
+      return [...items, { key, product, colourIndex, optionIndex, colourHex: colour.hex, image: colour.image, unitPrice, quantity: 1 }]
     })
   }
 
@@ -54,9 +56,7 @@ export default function App() {
           <HomePage category={category} onCategory={setCategory} onSelect={setSelected} />
         )}
       </div>
-      <footer className="border-t border-[#d2d2d7] py-6 text-center text-xs text-[#6e6e73]">
-        A mock Apple store built locally with React, Tailwind CSS and TypeScript. Not affiliated with Apple Inc.
-      </footer>
+      <Footer onCategory={(c) => goHome(c)} />
       <BasketDrawer
         open={basketOpen}
         items={basket}

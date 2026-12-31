@@ -6,9 +6,5 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   // On GitHub Pages the site is served from /apple-store-mock/; locally it stays at /
   base: process.env.GITHUB_ACTIONS ? '/apple-store-mock/' : '/',
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
   plugins: [react(), tailwindcss()],
 })
