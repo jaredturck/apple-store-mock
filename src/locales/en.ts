@@ -22,6 +22,10 @@ export default {
   },
   home: {
     noResults: 'No products match your search.',
+    featured: 'Featured',
+    latest: 'The latest. Take a look at what’s new.',
+    learnMore: 'Learn more',
+    accessories: 'Accessories',
   },
   card: {
     from: 'From {{price}}',

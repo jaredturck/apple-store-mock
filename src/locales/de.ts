@@ -22,6 +22,10 @@ export default {
   },
   home: {
     noResults: 'Keine Produkte entsprechen deiner Suche.',
+    featured: 'Im Fokus',
+    latest: 'Die neuesten Produkte. Sieh dir an, was es Neues gibt.',
+    learnMore: 'Mehr erfahren',
+    accessories: 'Zubehör',
   },
   card: {
     from: 'Ab {{price}}',
