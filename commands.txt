@@ -1,0 +1,7 @@
+cd /Users/jared/Documents/Moose/website1
+git init
+git add .
+git commit -m "Initial commit: mock Apple Store" -m "Co-authored-by: Moose"
+git branch -M main
+git remote add origin https://github.com/jaredturck/apple-store-mock.git
+git push -u origin main
