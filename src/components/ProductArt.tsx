@@ -69,7 +69,13 @@ export default function ProductArt({ product, colourHex, image, large = false }:
   }
 
   if (image) {
-    return <img src={image} alt={product.name} className="w-full h-full object-cover" />
+    return (
+      <img
+        src={import.meta.env.BASE_URL + image.replace(/^\//, '')}
+        alt={product.name}
+        className="w-full h-full object-cover"
+      />
+    )
   }
 
   return (
